@@ -81,7 +81,7 @@ class DigestWebhook {
 
 		$data = json_decode($payload);
 
-		$result = elgg_trigger_plugin_hook($data->event_type, 'paypal', ['data' => $data]);
+		$result = elgg_trigger_event_results($data->event_type, 'paypal', ['data' => $data]);
 
 		if ($result === false) {
 			return elgg_error_response(
