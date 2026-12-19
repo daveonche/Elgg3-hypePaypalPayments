@@ -1,10 +1,10 @@
 <?php
 
 return [
-	'paypal' => \DI\object(\hypeJunction\Paypal\PaypalClient::class)
+	'paypal' => \DI\create(\hypeJunction\Paypal\PaypalClient::class)
 		->method('setup'),
 
-	'payments.gateways.paypal' => \DI\object(\hypeJunction\Paypal\PaypalGateway::class)
+	'payments.gateways.paypal' => \DI\create(\hypeJunction\Paypal\PaypalGateway::class)
 		->constructor(\DI\get('paypal')),
 
 ];

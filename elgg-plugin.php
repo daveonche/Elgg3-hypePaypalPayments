@@ -1,9 +1,10 @@
 <?php
 
 return [
+	'bootstrap' => \hypeJunction\Paypal\Bootstrap::class,
 	'actions' => [
 		'payments/checkout/paypal/sale' => [
-			'controller' => \hypeJunction\Paypal\CreateSubscriptionAction::class,
+			'controller' => \hypeJunction\Paypal\CreatePaymentAction::class,
 			'access' => 'public',
 			'middleware' => [
 				\Elgg\Router\Middleware\AjaxGatekeeper::class,
@@ -29,6 +30,23 @@ return [
 			'path' => '/payments/paypal/api/cancel',
 			'controller' => \hypeJunction\Paypal\PaymentCancelledCallback::class,
 			'walled' => false,
+		],
+	],
+	'events' => [
+		'elgg.data' => [
+			'page' => [
+				\hypeJunction\Paypal\SetJsData::class => [],
+			],
+		],
+		'register' => [
+			'menu:page' => [
+				\hypeJunction\Paypal\PageMenu::class => [],
+			],
+		],
+	],
+	'view_extensions' => [
+		'elgg.css' => [
+			'input/paypal/paypal.css' => [],
 		],
 	],
 ];

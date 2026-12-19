@@ -2,7 +2,7 @@
 
 namespace hypeJunction\Paypal;
 
-use Elgg\Hook;
+use Elgg\Event;
 
 /**
  * Javascript config handler
@@ -12,12 +12,12 @@ class SetJsData {
 	/**
 	 * Define paypal publishable key
 	 *
-	 * @param \Elgg\Hook $hook Hook info
+	 * @param \Elgg\Event $event 'elgg.data', 'page'
 	 *
 	 * @return array
 	 */
-	public function __invoke(Hook $hook) {
-		$value = $hook->getValue();
+	public function __invoke(Event $event): array {
+		$value = $event->getValue();
 
 		$svc = elgg()->paypal;
 		/* @var $svc \hypeJunction\Paypal\PaypalClient */

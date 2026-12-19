@@ -2,18 +2,25 @@
 
 namespace hypeJunction\Paypal;
 
-use Elgg\Hook;
+use Elgg\Event;
 
 class PageMenu {
 
-	public function __invoke(Hook $hook) {
+	/**
+	 * Add the PayPal admin menu items
+	 *
+	 * @param \Elgg\Event $event 'register', 'menu:page'
+	 *
+	 * @return \Elgg\Menu\MenuItems
+	 */
+	public function __invoke(Event $event): \Elgg\Menu\MenuItems {
 
-		$menu = $hook->getValue();
+		$menu = $event->getValue();
 
 		$menu[] = \ElggMenuItem::factory([
 			'name' => 'payments:paypal:settings',
 			'parent_name' => 'payments',
-			'href' => 'admin/plugin_settings/hypePaypalPayments',
+			'href' => 'admin/plugin_settings/hypepaypalpayments',
 			'text' => elgg_echo('payments:paypal:settings'),
 			'icon' => 'cog',
 			'context' => ['admin'],
