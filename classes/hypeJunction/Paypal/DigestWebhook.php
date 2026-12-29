@@ -43,7 +43,7 @@ class DigestWebhook {
 				'webhook_event' => $data,
 			]);
 		} catch (\Exception $ex) {
-			elgg_log($ex->getMessage(), 'ERROR');
+			elgg_log($ex->getMessage(), 'error');
 
 			return elgg_error_response($ex->getMessage(), REFERRER, ELGG_HTTP_BAD_REQUEST);
 		}

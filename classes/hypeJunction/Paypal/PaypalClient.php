@@ -108,7 +108,7 @@ class PaypalClient {
 		$logger->pushHandler(new StreamHandler($log_dir . "/{$this->environment}.log", Logger::DEBUG));
 
 		if (!$this->client_id || !$this->secret) {
-			elgg_log("PayPal API credentials are not configured for {$this->environment}", 'ERROR');
+			elgg_log("PayPal API credentials are not configured for {$this->environment}", 'error');
 
 			return;
 		}

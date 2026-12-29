@@ -212,17 +212,17 @@ class PaypalGateway implements GatewayInterface {
 			]);
 		} catch (ApiException $ex) {
 			elgg_register_error_message(elgg_echo('payments:paypal:api:connection_error'));
-			elgg_log($ex->getMessage(), 'ERROR');
+			elgg_log($ex->getMessage(), 'error');
 
 			return false;
 		} catch (ErrorException $ex) {
 			elgg_register_error_message(elgg_echo('payments:paypal:api:configuration_error'));
-			elgg_log($ex->getMessage(), 'ERROR');
+			elgg_log($ex->getMessage(), 'error');
 
 			return false;
 		} catch (\Exception $ex) {
 			elgg_register_error_message($ex->getMessage());
-			elgg_log($ex->getMessage(), 'ERROR');
+			elgg_log($ex->getMessage(), 'error');
 
 			return false;
 		}
@@ -262,19 +262,19 @@ class PaypalGateway implements GatewayInterface {
 				'body' => new OrderCaptureRequest(),
 			]);
 		} catch (ApiException $ex) {
-			elgg_log($ex->getMessage(), 'ERROR');
+			elgg_log($ex->getMessage(), 'error');
 
 			$msg = elgg_echo('payments:paypal:api:connection_error');
 
 			return elgg_error_response($msg, REFERRER, ELGG_HTTP_BAD_REQUEST);
 		} catch (ErrorException $ex) {
-			elgg_log($ex->getMessage(), 'ERROR');
+			elgg_log($ex->getMessage(), 'error');
 
 			$msg = elgg_echo('payments:paypal:api:configuration_error');
 
 			return elgg_error_response($msg, REFERRER, ELGG_HTTP_BAD_REQUEST);
 		} catch (\Exception $ex) {
-			elgg_log($ex->getMessage(), 'ERROR');
+			elgg_log($ex->getMessage(), 'error');
 
 			return elgg_error_response($ex->getMessage(), REFERRER, ELGG_HTTP_INTERNAL_SERVER_ERROR);
 		}
@@ -330,7 +330,7 @@ class PaypalGateway implements GatewayInterface {
 			]);
 			$order = $response->getResult();
 		} catch (\Exception $ex) {
-			elgg_log($ex->getMessage(), 'ERROR');
+			elgg_log($ex->getMessage(), 'error');
 
 			return $transaction;
 		}
@@ -462,7 +462,7 @@ class PaypalGateway implements GatewayInterface {
 				'body' => $refund_request,
 			]);
 		} catch (\Exception $ex) {
-			elgg_log($ex->getMessage(), 'ERROR');
+			elgg_log($ex->getMessage(), 'error');
 
 			return false;
 		}
