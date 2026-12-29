@@ -122,7 +122,7 @@ class PaypalClient {
 		$this->client = PaypalServerSdkClientBuilder::init()
 			->environment($env)
 			->clientCredentialsAuthCredentials(ClientCredentialsAuthCredentialsBuilder::init($this->client_id, $this->secret))
-			->loggingConfiguration(LoggingConfigurationBuilder::init()->logger($logger)->level('DEBUG'))
+			->loggingConfiguration(LoggingConfigurationBuilder::init()->logger($logger)->level('debug'))
 			->build();
 	}
 }
