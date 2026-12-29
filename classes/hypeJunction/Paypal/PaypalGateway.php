@@ -206,6 +206,12 @@ class PaypalGateway implements GatewayInterface {
 		$order_request = new OrderRequest(CheckoutPaymentIntent::CAPTURE, [$purchase_unit]);
 		$order_request->setApplicationContext($application_context);
 
+		if (!$this->client->client) {
+			elgg_register_error_message(elgg_echo('payments:paypal:api:configuration_error'));
+
+			return false;
+		}
+
 		try {
 			$response = $this->client->client->getOrdersController()->createOrder([
 				'body' => $order_request,
@@ -255,6 +261,12 @@ class PaypalGateway implements GatewayInterface {
 
 		$transaction->paypal_order_id = $order_id;
 		$transaction->paypal_payment_id = $order_id;
+
+		if (!$this->client->client) {
+			$msg = elgg_echo('payments:paypal:api:configuration_error');
+
+			return elgg_error_response($msg, REFERRER, ELGG_HTTP_BAD_REQUEST);
+		}
 
 		try {
 			$response = $this->client->client->getOrdersController()->captureOrder([
@@ -450,6 +462,10 @@ class PaypalGateway implements GatewayInterface {
 		}
 
 		$transaction->setStatus(TransactionInterface::STATUS_REFUND_PENDING);
+
+		if (!$this->client->client) {
+			return false;
+		}
 
 		try {
 			$amount = $transaction->getAmount();
