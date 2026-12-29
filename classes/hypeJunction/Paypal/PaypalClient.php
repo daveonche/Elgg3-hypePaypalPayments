@@ -46,25 +46,56 @@ class PaypalClient {
 	public $client;
 
 	/**
+	 * Read a plugin setting from this plugin, falling back to the legacy
+	 * Elgg 2.x plugin entity (payments_paypal_api) and legacy setting names.
+	 *
+	 * @param string      $name     Setting name
+	 * @param string|null $fallback Legacy setting name to try
+	 *
+	 * @return mixed
+	 */
+	protected function getSetting($name, $fallback = null) {
+		$value = elgg_get_plugin_setting($name, 'hypepaypalpayments');
+		if ($value === null || $value === '') {
+			$legacy = _elgg_services()->plugins->get('payments_paypal_api');
+			if ($legacy instanceof \ElggPlugin) {
+				$value = $legacy->getMetadata($name);
+			}
+		}
+
+		if (($value === null || $value === '') && $fallback) {
+			$value = $this->getSetting($fallback);
+		}
+
+		return $value;
+	}
+
+	/**
 	 * Configure the client
 	 */
 	public function setup() {
 
-		$this->environment = elgg_get_plugin_setting('environment', 'hypepayments');
+		$this->environment = elgg_get_config('paypal_environment');
+		if (!$this->environment) {
+			$this->environment = elgg_get_plugin_setting('environment', 'hypepayments');
+		}
+		if ($this->environment !== 'production') {
+			$this->environment = 'sandbox';
+		}
 
 		switch ($this->environment) {
 			default :
-				$this->account = elgg_get_plugin_setting('sandbox_account', 'hypepaypalpayments');
-				$this->client_id = elgg_get_plugin_setting('sandbox_client_id', 'hypepaypalpayments');
-				$this->secret = elgg_get_plugin_setting('sandbox_secret', 'hypepaypalpayments');
-				$this->webhook_id = elgg_get_plugin_setting('sandbox_webhook_id', 'hypepaypalpayments');
+				$this->account = $this->getSetting('sandbox_account', 'paypal_email');
+				$this->client_id = $this->getSetting('sandbox_client_id');
+				$this->secret = $this->getSetting('sandbox_secret', 'sandbox_client_secret');
+				$this->webhook_id = $this->getSetting('sandbox_webhook_id', 'webhook:sandbox');
 				break;
 
 			case 'production' :
-				$this->account = elgg_get_plugin_setting('production_account', 'hypepaypalpayments');
-				$this->client_id = elgg_get_plugin_setting('production_client_id', 'hypepaypalpayments');
-				$this->secret = elgg_get_plugin_setting('production_secret', 'hypepaypalpayments');
-				$this->webhook_id = elgg_get_plugin_setting('production_webhook_id', 'hypepaypalpayments');
+				$this->account = $this->getSetting('production_account', 'paypal_email');
+				$this->client_id = $this->getSetting('production_client_id', 'live_client_id');
+				$this->secret = $this->getSetting('production_secret', 'live_client_secret');
+				$this->webhook_id = $this->getSetting('production_webhook_id', 'webhook:production');
 				break;
 		}
 
@@ -75,6 +106,12 @@ class PaypalClient {
 
 		$logger = new Logger('paypal');
 		$logger->pushHandler(new StreamHandler($log_dir . "/{$this->environment}.log", Logger::DEBUG));
+
+		if (!$this->client_id || !$this->secret) {
+			elgg_log("PayPal API credentials are not configured for {$this->environment}", 'ERROR');
+
+			return;
+		}
 
 		$env = $this->environment === 'production' ? Environment::PRODUCTION : Environment::SANDBOX;
 
