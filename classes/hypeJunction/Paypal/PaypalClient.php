@@ -57,10 +57,14 @@ class PaypalClient {
 	protected function getSetting($name, $fallback = null) {
 		$value = elgg_get_plugin_setting($name, 'hypepaypalpayments');
 		if ($value === null || $value === '') {
-			$legacy = _elgg_services()->plugins->get('payments_paypal_api');
-			if ($legacy instanceof \ElggPlugin) {
-				$value = $legacy->getMetadata($name);
-			}
+			$value = elgg_call(ELGG_IGNORE_ACCESS | ELGG_SHOW_DISABLED_ENTITIES, function () use ($name) {
+				$legacy = _elgg_services()->plugins->get('payments_paypal_api');
+				if ($legacy instanceof \ElggPlugin) {
+					return $legacy->getMetadata($name);
+				}
+
+				return null;
+			});
 		}
 
 		if (($value === null || $value === '') && $fallback) {
