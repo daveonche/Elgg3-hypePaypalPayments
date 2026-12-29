@@ -2,30 +2,48 @@
 
 namespace hypeJunction\Paypal;
 
-use Paypal\Account;
-use Paypal\ApiResource;
-use PayPal\Auth\OAuthTokenCredential;
-use Paypal\BalanceTransaction;
-use Paypal\Card;
-use Paypal\Charge;
-use Paypal\CountrySpec;
-use Paypal\Customer;
-use Paypal\Invoice;
-use Paypal\Paypal;
-use Paypal\PaypalObject;
-use Paypal\Plan;
-use Paypal\Refund;
-use PayPal\Rest\ApiContext;
-use Paypal\Subscription;
+use Monolog\Handler\StreamHandler;
+use Monolog\Logger;
+use PaypalServerSdkLib\Authentication\ClientCredentialsAuthCredentialsBuilder;
+use PaypalServerSdkLib\Environment;
+use PaypalServerSdkLib\Logging\LoggingConfigurationBuilder;
+use PaypalServerSdkLib\PaypalServerSdkClient;
+use PaypalServerSdkLib\PaypalServerSdkClientBuilder;
 
 /**
- * @property string $environment
- * @property string $account
- * @property string $client_id
- * @property string $secret
- * @property string $webhook_id
+ * PayPal client wrapper for paypal/paypal-server-sdk
  */
 class PaypalClient {
+
+	/**
+	 * @var string
+	 */
+	public $environment;
+
+	/**
+	 * @var string
+	 */
+	public $account;
+
+	/**
+	 * @var string
+	 */
+	public $client_id;
+
+	/**
+	 * @var string
+	 */
+	public $secret;
+
+	/**
+	 * @var string
+	 */
+	public $webhook_id;
+
+	/**
+	 * @var PaypalServerSdkClient
+	 */
+	public $client;
 
 	/**
 	 * Configure the client
@@ -49,33 +67,21 @@ class PaypalClient {
 				$this->webhook_id = elgg_get_plugin_setting('production_webhook_id', 'hypepaypalpayments');
 				break;
 		}
-	}
 
-	/**
-	 * {@inheritdoc}
-	 */
-	public function __get($name) {
-		return $this->$name;
-	}
+		$log_dir = elgg_get_config('dataroot') . 'paypal';
+		if (!is_dir($log_dir)) {
+			mkdir($log_dir, 0755, true);
+		}
 
-	/**
-	 * Returns PP API context
-	 * @return ApiContext
-	 */
-	public function getApiContext() {
-		$credential= new OAuthTokenCredential($this->client_id, $this->secret);
-		$api_context = new ApiContext($credential);
+		$logger = new Logger('paypal');
+		$logger->pushHandler(new StreamHandler($log_dir . "/{$this->environment}.log", Logger::DEBUG));
 
-		$api_context->setConfig([
-			'mode' => $this->environment === 'production' ? 'live' : 'sandbox',
-			'log.LogEnabled' => true,
-			'log.FileName' => elgg_get_config('dataroot') . "paypal/{$this->environment}.log",
-			'log.LogLevel' => 'DEBUG',
-			'cache.enabled' => true,
-			'cache.FileName' => elgg_get_config('dataroot') . 'paypal/auth.test.cache',
-		]);
+		$env = $this->environment === 'production' ? Environment::PRODUCTION : Environment::SANDBOX;
 
-		return $api_context;
-
+		$this->client = PaypalServerSdkClientBuilder::init()
+			->environment($env)
+			->clientCredentialsAuthCredentials(ClientCredentialsAuthCredentialsBuilder::init($this->client_id, $this->secret))
+			->loggingConfiguration(LoggingConfigurationBuilder::init()->logger($logger)->level('DEBUG'))
+			->build();
 	}
 }
